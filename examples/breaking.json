@@ -1,0 +1,67 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shipment API",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/shipments": {
+      "parameters": [{ "$ref": "#/components/parameters/Warehouse" }],
+      "get": {
+        "summary": "List shipments for a warehouse",
+        "responses": { "200": { "description": "Shipments stored at the selected warehouse" } }
+      },
+      "post": {
+        "summary": "Create a shipment draft immediately",
+        "parameters": [{
+          "name": "warehouse",
+          "in": "query",
+          "description": "Override the default warehouse for this shipment",
+          "schema": { "type": "string" }
+        }],
+        "requestBody": { "$ref": "#/components/requestBodies/ShipmentDraft" },
+        "responses": { "201": { "description": "Shipment draft created" } }
+      }
+    },
+    "/shipments/{shipmentId}": {
+      "parameters": [{ "$ref": "#/components/parameters/ShipmentId" }],
+      "get": {
+        "summary": "Find a shipment",
+        "responses": {
+          "200": { "description": "Shipment details" },
+          "404": { "description": "Shipment not found" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Warehouse": {
+        "name": "warehouse",
+        "in": "query",
+        "description": "Warehouse code used to filter the shipment list",
+        "required": true,
+        "schema": { "type": "string" }
+      },
+      "ShipmentId": {
+        "name": "shipmentId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    },
+    "requestBodies": {
+      "ShipmentDraft": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "customerReference": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

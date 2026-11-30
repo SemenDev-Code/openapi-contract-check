@@ -1,0 +1,24 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - name: Check that additive changes pass
+        run: python contract_check.py examples/before.json examples/additive.json
+      - name: Check that breaking changes stop the gate
+        shell: bash
+        run: |
+          status=0
+          python contract_check.py examples/before.json examples/breaking.json || status=$?
+          test "$status" -eq 1

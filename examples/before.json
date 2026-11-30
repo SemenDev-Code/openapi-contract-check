@@ -1,0 +1,69 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shipment API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/shipments": {
+      "parameters": [{ "$ref": "#/components/parameters/Warehouse" }],
+      "get": {
+        "summary": "List shipments",
+        "responses": { "200": { "description": "Shipments visible to the caller" } }
+      },
+      "post": {
+        "summary": "Queue a shipment draft",
+        "parameters": [{
+          "name": "warehouse",
+          "in": "query",
+          "description": "Override the default warehouse for this shipment",
+          "schema": { "type": "string" }
+        }],
+        "requestBody": { "$ref": "#/components/requestBodies/ShipmentDraft" },
+        "responses": { "202": { "description": "Shipment draft queued" } }
+      }
+    },
+    "/shipments/{shipmentId}": {
+      "parameters": [{ "$ref": "#/components/parameters/ShipmentId" }],
+      "get": {
+        "summary": "Find a shipment",
+        "responses": {
+          "200": { "description": "Shipment details" },
+          "404": { "description": "Shipment not found" }
+        }
+      },
+      "delete": {
+        "summary": "Cancel a shipment",
+        "responses": { "204": { "description": "Shipment cancelled" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Warehouse": {
+        "name": "warehouse",
+        "in": "query",
+        "description": "Warehouse code used to filter the shipment list",
+        "schema": { "type": "string" }
+      },
+      "ShipmentId": {
+        "name": "shipmentId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    },
+    "requestBodies": {
+      "ShipmentDraft": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "customerReference": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
